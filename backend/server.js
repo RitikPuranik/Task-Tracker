@@ -61,3 +61,16 @@ connectDB()
     console.error(`MongoDB connection error: ${err.message}`);
     process.exit(1);
   });
+
+// --------------------
+// Self-ping to keep awake (Cron Service)
+// --------------------
+const selfPingUrl = process.env.BACKEND_URL || `http://localhost:${PORT}`;
+setInterval(() => {
+  const protocol = selfPingUrl.startsWith("https") ? require("https") : require("http");
+  protocol.get(`${selfPingUrl}/health`, (res) => {
+    console.log(`[CRON] Self-ping status: ${res.statusCode}`);
+  }).on("error", (err) => {
+    console.error(`[CRON] Self-ping error: ${err.message}`);
+  });
+}, 4 * 60 * 1000); // 4 minutes
